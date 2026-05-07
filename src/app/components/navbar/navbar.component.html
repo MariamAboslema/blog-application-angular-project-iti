@@ -1,0 +1,22 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark px-4">
+  <a class="navbar-brand" routerLink="/articles">
+    <i class="bi bi-pencil-square"></i> BlogApp
+  </a>
+
+  <div class="ms-auto d-flex gap-2">
+
+    @if (!authService.isLoggedIn()) {
+      <a routerLink="/login" class="btn btn-outline-light btn-sm rounded-pill">Login</a>
+      <a routerLink="/register" class="btn btn-outline-light btn-sm rounded-pill">Register</a>
+    } @else {
+      <a routerLink="/editor" class="btn btn-success btn-sm rounded-pill ">
+
+        <i class="bi bi-plus-lg"></i> New Post
+      </a>
+      <button class="btn btn-danger btn-sm rounded-pill text-white" (click)="logout()">
+        <i class="bi bi-box-arrow-right"></i> Logout
+      </button>
+    }
+
+  </div>
+</nav>

@@ -1,0 +1,92 @@
+<div class="container mt-4">
+  <h2 class="mb-4"><i class="bi bi-newspaper"></i> Articles</h2>
+
+  @if (isLoading) {
+  <div class="text-center py-5">
+    <div class="spinner-border text-dark"></div>
+    <p class="mt-2">Loading articles...</p>
+  </div>
+  }
+
+  @if(errorMessage && !isLoading){
+  <div class="alert alert-danger">
+    <i class="bi bi-exclamation-triangle"></i> {{ errorMessage }}
+  </div>
+  }
+
+  @if (!isLoading && !errorMessage && posts.length === 0) {
+  <div class="text-center py-5">
+    <i class="bi bi-journal-x" style="font-size: 3rem;"></i>
+    <p class="mt-2 text-muted">No articles found</p>
+    @if (authService.isLoggedIn()) {
+    <a routerLink="/editor" class="btn btn-dark mt-2">
+      Write the first article!
+    </a>
+    }
+  </div>
+  }
+
+  @if (!isLoading && posts.length > 0) {
+  <div class="row">
+    @for (post of posts; track post._id) {
+    <div class="col-md-6 col-lg-4 mb-4">
+      <div class="card h-100 shadow-sm">
+
+        @if (post.images && post.images.length > 0) {
+        <div class="position-relative">
+          <img [src]="post.images[post.currentImageIndex || 0]"
+            class="card-img-top"
+            style="height: 200px; object-fit: cover;">
+
+          @if (post.images.length > 1) {
+          <button class="btn btn-dark btn-sm position-absolute top-50 start-0 translate-middle-y ms-1"
+            style="opacity: 0.7;" (click)="prevImage(post)">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+
+          <button class="btn btn-dark btn-sm position-absolute top-50 end-0 translate-middle-y me-1"
+            style="opacity: 0.7;" (click)="nextImage(post)">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+
+          <div class="position-absolute bottom-0 w-100 text-center pb-1">
+            @for (img of post.images; track img; let i = $index) {
+            <span class="rounded-circle d-inline-block mx-1"
+              style="width:8px; height:8px; cursor:pointer;"
+              [style.background-color]="(post.currentImageIndex || 0) === i ? 'white' : 'rgba(255,255,255,0.5)'"
+              (click)="goToImage(post, i)">
+            </span>
+            }
+          </div>
+          }
+        </div>
+        }
+
+        <div class="card-body">
+          <h5 class="card-title">{{ post.title }}</h5>
+          <p class="card-text text-muted">
+            {{ post.content | slice:0:100 }}...
+          </p>
+          <small class="text-muted">
+            <i class="bi bi-person"></i> {{ post.author?.username }}
+          </small>
+        </div>
+
+        @if (isOwner(post)) {
+        <div class="card-footer d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm" (click)="editPost(post._id)">
+            <i class="bi bi-pencil"></i> Edit
+          </button>
+          <button class="btn btn-outline-danger btn-sm" (click)="deletePost(post._id)">
+            <i class="bi bi-trash"></i> Delete
+          </button>
+        </div>
+        }
+
+      </div>
+    </div>
+    }
+  </div>
+  }
+
+</div>
